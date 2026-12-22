@@ -4,10 +4,11 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime
+from html import escape
 
-# ==========================================
+# =====================================================
 # 1. PAGE CONFIGURATION
-# ==========================================
+# =====================================================
 
 st.set_page_config(
     page_title="Inventory Monitoring System",
@@ -16,190 +17,293 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-
-# ==========================================
-# 2. CUSTOM CSS - LIGHT CORPORATE THEME
-# ==========================================
+# =====================================================
+# 2. CUSTOM CSS
+# =====================================================
 
 st.markdown("""
 <style>
+    /* Main background */
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {
+        background-color: #F3F6FA !important;
+    }
 
-/* MAIN BACKGROUND */
-.stApp,
-[data-testid="stAppViewContainer"],
-[data-testid="stMain"] {
-    background-color: #F4F7FB !important;
-    color: #172B4D !important;
-}
+    /* Main text */
+    .stApp {
+        color: #172B4D !important;
+    }
 
-/* MAIN CONTENT TEXT */
-.stApp p,
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp h4,
-.stApp label,
-.stApp span,
-.stApp .stMarkdown,
-.stApp [data-testid="stWidgetLabel"] {
-    color: #172B4D;
-}
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: #172B4D !important;
+    }
 
-/* SIDEBAR */
-[data-testid="stSidebar"] {
-    background-color: #172B4D !important;
-}
+    [data-testid="stSidebar"] * {
+        color: #FFFFFF !important;
+    }
 
-[data-testid="stSidebar"] * {
-    color: #FFFFFF !important;
-}
+    [data-testid="stSidebar"] input {
+        color: #172B4D !important;
+        background-color: #FFFFFF !important;
+    }
 
-/* SIDEBAR INPUT */
-[data-testid="stSidebar"] input {
-    color: #172B4D !important;
-    background-color: #FFFFFF !important;
-}
+    /* Titles */
+    .main-title {
+        color: #172B4D !important;
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
 
-/* MAIN TITLE */
-.main-title {
-    color: #172B4D !important;
-    font-size: 30px;
-    font-weight: 800;
-    margin-bottom: 3px;
-}
+    .subtitle {
+        color: #64748B !important;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
 
-.subtitle {
-    color: #64748B !important;
-    font-size: 14px;
-    margin-bottom: 25px;
-}
+    .section-title {
+        color: #172B4D !important;
+        font-size: 21px;
+        font-weight: 750;
+        margin-top: 18px;
+        margin-bottom: 15px;
+    }
 
-.section-title {
-    color: #172B4D !important;
-    font-size: 20px;
-    font-weight: 700;
-    margin-top: 15px;
-    margin-bottom: 15px;
-}
+    /* KPI cards */
+    .kpi-card {
+        background-color: #FFFFFF;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #E2E8F0;
+        border-top: 4px solid #2563A6;
+        box-shadow: 0 3px 10px rgba(23,43,77,0.04);
+        min-height: 125px;
+    }
 
-/* KPI CARDS */
-.kpi-card {
-    background-color: #FFFFFF !important;
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid #E7ECF3;
-    box-shadow: 0 2px 8px rgba(23,43,77,0.05);
-    min-height: 125px;
-}
+    .kpi-label {
+        color: #64748B !important;
+        font-size: 13px;
+        font-weight: 600;
+    }
 
-.kpi-label {
-    color: #64748B !important;
-    font-size: 13px;
-    font-weight: 600;
-}
+    .kpi-value {
+        color: #172B4D !important;
+        font-size: 30px;
+        font-weight: 800;
+        margin-top: 8px;
+    }
 
-.kpi-value {
-    color: #172B4D !important;
-    font-size: 30px;
-    font-weight: 800;
-    margin-top: 8px;
-}
+    .kpi-description {
+        color: #64748B !important;
+        font-size: 11px;
+        margin-top: 5px;
+    }
 
-.kpi-description {
-    color: #94A3B8 !important;
-    font-size: 11px;
-    margin-top: 5px;
-}
+    /* Material panel */
+    .material-panel {
+        background-color: #FFFFFF;
+        padding: 22px;
+        border-radius: 12px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 3px 10px rgba(23,43,77,0.04);
+    }
 
-/* PANEL */
-.panel {
-    background-color: #FFFFFF !important;
-    color: #172B4D !important;
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid #E7ECF3;
-    margin-bottom: 15px;
-}
+    /* Status badges */
+    .status-safe {
+        background-color: #DCFCE7;
+        color: #15803D !important;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
 
-/* STATUS */
-.status-safe {
-    background: #DCFCE7 !important;
-    color: #15803D !important;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-weight: 700;
-    display: inline-block;
-}
+    .status-risk {
+        background-color: #FEE2E2;
+        color: #B91C1C !important;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
 
-.status-risk {
-    background: #FEE2E2 !important;
-    color: #B91C1C !important;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-weight: 700;
-    display: inline-block;
-}
+    .status-noexp {
+        background-color: #FEF3C7;
+        color: #B45309 !important;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
 
-.status-noexp {
-    background: #FEF3C7 !important;
-    color: #B45309 !important;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-weight: 700;
-    display: inline-block;
-}
+    /* Streamlit metric */
+    div[data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        padding: 15px;
+        border-radius: 12px;
+    }
 
-/* METRIC */
-div[data-testid="stMetric"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E7ECF3;
-    padding: 15px;
-    border-radius: 12px;
-}
+    div[data-testid="stMetric"] label,
+    div[data-testid="stMetric"] [data-testid="stMetricValue"],
+    div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
+        color: #172B4D !important;
+    }
 
-div[data-testid="stMetric"] label,
-div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-    color: #172B4D !important;
-}
+    /* Selectbox */
+    div[data-baseweb="select"] {
+        background-color: #FFFFFF;
+    }
 
-/* INPUT AND SELECTBOX */
-.stSelectbox div[data-baseweb="select"] {
-    background-color: #FFFFFF !important;
-}
+    /* Dataframe */
+    [data-testid="stDataFrame"] {
+        background-color: #FFFFFF;
+    }
 
-.stSelectbox div[data-baseweb="select"] * {
-    color: #172B4D !important;
-}
+    /* Hide default elements */
+    #MainMenu {
+        visibility: hidden;
+    }
 
-/* DATAFRAME */
-[data-testid="stDataFrame"] {
-    background-color: #FFFFFF !important;
-}
-
-/* REMOVE STREAMLIT DEFAULT ELEMENTS */
-#MainMenu {
-    visibility: hidden;
-}
-
-footer {
-    visibility: hidden;
-}
-
+    footer {
+        visibility: hidden;
+    }
 </style>
 """, unsafe_allow_html=True)
 
 
-# ==========================================
-# 3. SIDEBAR
-# ==========================================
+# =====================================================
+# 3. CONSTANTS
+# =====================================================
+
+STATUS_ORDER = [
+    "SAFE",
+    "EXPIRED RISK",
+    "NO EXP DATA"
+]
+
+STATUS_COLORS = {
+    "SAFE": "#16A36A",
+    "EXPIRED RISK": "#DC3545",
+    "NO EXP DATA": "#E5A52B"
+}
+
+MONTH_COLUMNS = {
+    "Usage January": "January",
+    "Usage February": "February",
+    "Usage March": "March",
+    "Usage April": "April",
+    "Usage May": "May",
+    "Usage June": "June"
+}
+
+
+# =====================================================
+# 4. HELPER FUNCTIONS
+# =====================================================
+
+def format_number(value):
+    if value is None or pd.isna(value):
+        return "-"
+
+    return f"{value:,.2f}"
+
+
+def get_numeric(row, column):
+    if column not in row.index:
+        return None
+
+    value = pd.to_numeric(
+        pd.Series([row[column]]),
+        errors="coerce"
+    ).iloc[0]
+
+    if pd.isna(value):
+        return None
+
+    return float(value)
+
+
+def format_date(value):
+    if pd.isna(value):
+        return "-"
+
+    try:
+        date_value = pd.to_datetime(value, errors="coerce")
+
+        if pd.isna(date_value):
+            return str(value)
+
+        return date_value.strftime("%d %B %Y")
+
+    except Exception:
+        return str(value)
+
+
+def create_kpi(label, value, description, color):
+    st.markdown(f"""
+    <div class="kpi-card" style="border-top-color:{color};">
+        <div class="kpi-label">{escape(label)}</div>
+        <div class="kpi-value">{value:,}</div>
+        <div class="kpi-description">{escape(description)}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def create_chart_layout(fig, height=380):
+    fig.update_layout(
+        template="plotly_white",
+        height=height,
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(
+            family="Arial",
+            size=13,
+            color="#172B4D"
+        ),
+        title_font=dict(
+            family="Arial",
+            size=18,
+            color="#172B4D"
+        ),
+        margin=dict(
+            t=65,
+            b=45,
+            l=45,
+            r=25
+        )
+    )
+
+    fig.update_xaxes(
+        tickfont=dict(color="#475569"),
+        title_font=dict(color="#172B4D"),
+        gridcolor="#E5EAF1"
+    )
+
+    fig.update_yaxes(
+        tickfont=dict(color="#475569"),
+        title_font=dict(color="#172B4D"),
+        gridcolor="#E5EAF1"
+    )
+
+    return fig
+
+
+# =====================================================
+# 5. SIDEBAR
+# =====================================================
 
 with st.sidebar:
 
     st.markdown("""
     <div style="padding:10px 0 20px 0;">
-        <div style="font-size:35px;">📦</div>
-        <h2 style="margin-bottom:0;">INVENTORY</h2>
-        <p style="font-size:12px;color:#CBD5E0;">
+        <div style="font-size:38px;">📦</div>
+        <h2 style="margin-bottom:0;color:white;">
+            INVENTORY
+        </h2>
+        <p style="font-size:12px;color:#CBD5E1;">
             MONITORING SYSTEM
         </p>
     </div>
@@ -220,7 +324,7 @@ with st.sidebar:
     st.markdown("### Data Source")
 
     uploaded_file = st.file_uploader(
-        "Upload Master Code",
+        "Upload Master Code Excel",
         type=["xlsx"]
     )
 
@@ -229,9 +333,10 @@ with st.sidebar:
     st.caption("Raw Material Inventory Monitoring")
     st.caption("Dashboard Prototype | 2026")
 
-# ==========================================
-# 4. DATA LOADING
-# ==========================================
+
+# =====================================================
+# 6. HEADER
+# =====================================================
 
 st.markdown(
     '<div class="main-title">INVENTORY MONITORING SYSTEM</div>',
@@ -243,19 +348,27 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+
+# =====================================================
+# 7. LOAD DATA
+# =====================================================
+
 if uploaded_file is None:
+
     st.info(
         "Silakan upload file Master Code Excel melalui sidebar "
-        "untuk menampilkan informasi dashboard."
+        "untuk menampilkan dashboard."
     )
+
     st.stop()
 
+
 try:
-    excel = pd.ExcelFile(uploaded_file)
+    excel_file = pd.ExcelFile(uploaded_file)
 
     master_sheet = next(
         (
-            sheet for sheet in excel.sheet_names
+            sheet for sheet in excel_file.sheet_names
             if "master" in sheet.lower()
         ),
         None
@@ -266,17 +379,18 @@ try:
         st.stop()
 
     df = pd.read_excel(
-        uploaded_file,
+        excel_file,
         sheet_name=master_sheet
     )
 
-except Exception as e:
-    st.error(f"Gagal membaca file Excel: {e}")
+except Exception as error:
+    st.error(f"Gagal membaca file Excel: {error}")
     st.stop()
 
-# ==========================================
-# 5. DATA CLEANING
-# ==========================================
+
+# =====================================================
+# 8. DATA VALIDATION
+# =====================================================
 
 required_columns = [
     "Filter",
@@ -285,13 +399,20 @@ required_columns = [
 ]
 
 missing_columns = [
-    col for col in required_columns
-    if col not in df.columns
+    column for column in required_columns
+    if column not in df.columns
 ]
 
 if missing_columns:
-    st.error(f"Kolom tidak ditemukan: {missing_columns}")
+    st.error(
+        f"Kolom berikut tidak ditemukan: {missing_columns}"
+    )
     st.stop()
+
+
+# =====================================================
+# 9. DATA CLEANING
+# =====================================================
 
 df = df.dropna(subset=["Filter"]).copy()
 
@@ -315,73 +436,41 @@ df["Status"] = df["Status"].map(status_mapping)
 
 df = df.dropna(subset=["Status"]).copy()
 
-status_order = [
-    "SAFE",
-    "EXPIRED RISK",
-    "NO EXP DATA"
-]
-
-status_colors = {
-    "SAFE": "#16A36A",
-    "EXPIRED RISK": "#DC3545",
-    "NO EXP DATA": "#E5A52B"
-}
+# Remove duplicate material codes, if any
+df = df.drop_duplicates(
+    subset=["Filter"],
+    keep="first"
+)
 
 status_count = (
     df["Status"]
     .value_counts()
-    .reindex(status_order, fill_value=0)
+    .reindex(STATUS_ORDER, fill_value=0)
 )
 
 total_material = len(df)
 
-# ==========================================
-# 6. HELPER FUNCTIONS
-# ==========================================
 
-def numeric_value(row, column):
-    if column not in row.index:
-        return None
+# =====================================================
+# 10. DETERMINE JULY COLUMN
+# =====================================================
 
-    value = pd.to_numeric(
-        pd.Series([row[column]]),
-        errors="coerce"
-    ).iloc[0]
+# Prioritize the actual column name for Excel column V.
+# If the header is different, use position V (index 21).
 
-    return None if pd.isna(value) else float(value)
+if "Forecast Usage Juli" in df.columns:
+    july_column = "Forecast Usage Juli"
 
+elif len(df.columns) > 21:
+    july_column = df.columns[21]
 
-def format_number(value):
-    if value is None:
-        return "-"
-
-    return f"{value:,.2f}"
+else:
+    july_column = None
 
 
-def display_date(value):
-    if pd.isna(value):
-        return "-"
-
-    if isinstance(value, (pd.Timestamp, datetime)):
-        return value.strftime("%d %B %Y")
-
-    return str(value)
-
-
-def kpi_card(label, value, description, accent):
-    st.markdown(f"""
-    <div class="kpi-card"
-         style="border-top:4px solid {accent};">
-        <div class="kpi-label">{label}</div>
-        <div class="kpi-value">{value:,}</div>
-        <div class="kpi-description">{description}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-
-# ==========================================
-# 7. OVERVIEW PAGE
-# ==========================================
+# =====================================================
+# 11. OVERVIEW PAGE
+# =====================================================
 
 if page == "Overview":
 
@@ -395,43 +484,46 @@ if page == "Overview":
     )
 
     # KPI CARDS
-    c1, c2, c3, c4 = st.columns(4)
+    col1, col2, col3, col4 = st.columns(4)
 
-    with c1:
-        kpi_card(
+    with col1:
+        create_kpi(
             "TOTAL MATERIALS",
             total_material,
             "Materials with classified status",
             "#2563A6"
         )
 
-    with c2:
-        kpi_card(
+    with col2:
+        create_kpi(
             "SAFE",
             int(status_count["SAFE"]),
             "No identified expiry risk",
             "#16A36A"
         )
 
-    with c3:
-        kpi_card(
+    with col3:
+        create_kpi(
             "EXPIRED RISK",
             int(status_count["EXPIRED RISK"]),
             "Requires inventory attention",
             "#DC3545"
         )
 
-    with c4:
-        kpi_card(
+    with col4:
+        create_kpi(
             "NO EXP DATA",
             int(status_count["NO EXP DATA"]),
             "Expiry information unavailable",
             "#E5A52B"
         )
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("")
 
+    # ---------------------------------------------
     # STATUS ANALYTICS
+    # ---------------------------------------------
+
     st.markdown(
         '<div class="section-title">Inventory Status Analytics</div>',
         unsafe_allow_html=True
@@ -439,21 +531,29 @@ if page == "Overview":
 
     left, right = st.columns(2)
 
+    # DONUT CHART
     with left:
 
-        fig = go.Figure(
+        fig_donut = go.Figure(
             data=[
                 go.Pie(
-                    labels=status_count.index,
-                    values=status_count.values,
+                    labels=STATUS_ORDER,
+                    values=[
+                        int(status_count[s])
+                        for s in STATUS_ORDER
+                    ],
                     hole=0.62,
                     marker=dict(
                         colors=[
-                            status_colors[s]
-                            for s in status_order
+                            STATUS_COLORS[s]
+                            for s in STATUS_ORDER
                         ]
                     ),
                     textinfo="percent",
+                    textfont=dict(
+                        color="#FFFFFF",
+                        size=13
+                    ),
                     hovertemplate=(
                         "<b>%{label}</b><br>"
                         "Materials: %{value}<br>"
@@ -464,121 +564,133 @@ if page == "Overview":
             ]
         )
 
-        
-fig.update_layout(
-    title=dict(
-        text="Material Status Distribution",
-        font=dict(color="#172B4D", size=18)
-    ),
-    height=380,
-    paper_bgcolor="#FFFFFF",
-    plot_bgcolor="#FFFFFF",
-    font=dict(
-        family="Arial",
-        size=13,
-        color="#172B4D"
-    ),
-    margin=dict(t=65, b=35, l=20, r=20),
-    legend=dict(
-        orientation="h",
-        y=-0.08,
-        font=dict(color="#172B4D", size=12)
-    )
-)
-
+        fig_donut.update_layout(
+            title=dict(
+                text="Material Status Distribution",
+                font=dict(
+                    color="#172B4D",
+                    size=18
+                )
+            ),
+            template="plotly_white",
+            height=390,
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font=dict(
+                family="Arial",
+                color="#172B4D",
+                size=13
+            ),
+            margin=dict(t=65, b=55, l=20, r=20),
+            legend=dict(
+                orientation="h",
+                y=-0.08,
+                font=dict(
+                    color="#172B4D",
+                    size=11
+                )
+            )
         )
 
         st.plotly_chart(
-            fig,
+            fig_donut,
             use_container_width=True
         )
 
+    # BAR CHART
     with right:
 
-        summary = pd.DataFrame({
-            "Status": status_order,
+        status_summary = pd.DataFrame({
+            "Status": STATUS_ORDER,
             "Materials": [
                 int(status_count[s])
-                for s in status_order
+                for s in STATUS_ORDER
             ]
         })
 
-        fig = px.bar(
-            summary,
+        fig_bar = px.bar(
+            status_summary,
             x="Status",
             y="Materials",
             color="Status",
             text="Materials",
-            color_discrete_map=status_colors
+            color_discrete_map=STATUS_COLORS
         )
 
-        fig.update_traces(
+        fig_bar.update_traces(
             textposition="outside",
+            textfont=dict(
+                color="#172B4D",
+                size=13
+            ),
             cliponaxis=False
         )
 
-        
-fig.update_layout(
-    title=dict(
-        text="Number of Materials by Status",
-        font=dict(color="#172B4D", size=18)
-    ),
-    height=380,
-    showlegend=False,
-    paper_bgcolor="#FFFFFF",
-    plot_bgcolor="#FFFFFF",
-    font=dict(
-        family="Arial",
-        size=13,
-        color="#172B4D"
-    ),
-    margin=dict(t=65, b=40, l=35, r=20),
-    yaxis=dict(
-        title=dict(
-            text="Number of Materials",
-            font=dict(color="#172B4D")
-        ),
-        tickfont=dict(color="#475569"),
-        gridcolor="#E5EAF1",
-        zerolinecolor="#CBD5E1"
-    ),
-    xaxis=dict(
-        title="",
-        tickfont=dict(color="#172B4D")
-    )
-)
-
+        fig_bar.update_layout(
+            title=dict(
+                text="Number of Materials by Status",
+                font=dict(
+                    color="#172B4D",
+                    size=18
+                )
+            ),
+            showlegend=False,
+            template="plotly_white",
+            height=390,
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font=dict(
+                family="Arial",
+                color="#172B4D",
+                size=13
+            ),
+            margin=dict(t=65, b=45, l=35, r=25),
+            xaxis=dict(
+                title="",
+                tickfont=dict(color="#172B4D"),
+                showgrid=False
+            ),
+            yaxis=dict(
+                title="Number of Materials",
+                tickfont=dict(color="#475569"),
+                title_font=dict(color="#172B4D"),
+                gridcolor="#E5EAF1",
+                rangemode="tozero"
+            )
         )
 
         st.plotly_chart(
-            fig,
+            fig_bar,
             use_container_width=True
         )
 
-    # STATUS TABLE
+    # ---------------------------------------------
+    # STATUS SUMMARY TABLE
+    # ---------------------------------------------
+
     st.markdown(
         '<div class="section-title">Status Summary</div>',
         unsafe_allow_html=True
     )
 
     summary_table = pd.DataFrame({
-        "Inventory Status": status_order,
+        "Inventory Status": STATUS_ORDER,
         "Number of Materials": [
             int(status_count[s])
-            for s in status_order
+            for s in STATUS_ORDER
         ],
         "Percentage": [
             (
                 status_count[s] / total_material * 100
                 if total_material > 0 else 0
             )
-            for s in status_order
+            for s in STATUS_ORDER
         ]
     })
 
     summary_table["Percentage"] = (
         summary_table["Percentage"].map(
-            lambda x: f"{x:.2f}%"
+            lambda value: f"{value:.2f}%"
         )
     )
 
@@ -588,9 +700,128 @@ fig.update_layout(
         use_container_width=True
     )
 
-# ==========================================
-# 8. MATERIAL DETAIL PAGE
-# ==========================================
+    # ---------------------------------------------
+    # MONTHLY MATERIAL USAGE
+    # ---------------------------------------------
+
+    st.markdown(
+        '<div class="section-title">Monthly Material Usage</div>',
+        unsafe_allow_html=True
+    )
+
+    monthly_columns = dict(MONTH_COLUMNS)
+
+    if july_column is not None:
+        monthly_columns[july_column] = "July"
+
+    available_columns = {
+        column: month
+        for column, month in monthly_columns.items()
+        if column in df.columns
+    }
+
+    if available_columns:
+
+        monthly_values = []
+
+        for column, month in available_columns.items():
+
+            values = pd.to_numeric(
+                df[column],
+                errors="coerce"
+            )
+
+            monthly_values.append({
+                "Month": month,
+                "Usage": values.sum(skipna=True)
+            })
+
+        monthly_df = pd.DataFrame(monthly_values)
+
+        month_order = [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July"
+        ]
+
+        monthly_df["Month"] = pd.Categorical(
+            monthly_df["Month"],
+            categories=month_order,
+            ordered=True
+        )
+
+        monthly_df = monthly_df.sort_values("Month")
+
+        fig_usage = px.bar(
+            monthly_df,
+            x="Month",
+            y="Usage",
+            text="Usage"
+        )
+
+        fig_usage.update_traces(
+            marker_color="#3976A8",
+            texttemplate="%{text:,.0f}",
+            textposition="outside",
+            textfont=dict(
+                color="#172B4D",
+                size=12
+            ),
+            cliponaxis=False
+        )
+
+        fig_usage.update_layout(
+            title=dict(
+                text="Monthly Material Usage",
+                font=dict(
+                    color="#172B4D",
+                    size=18
+                )
+            ),
+            template="plotly_white",
+            height=420,
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font=dict(
+                family="Arial",
+                color="#172B4D",
+                size=13
+            ),
+            margin=dict(t=65, b=45, l=45, r=25),
+            showlegend=False,
+            xaxis=dict(
+                title="Month",
+                tickfont=dict(color="#475569"),
+                title_font=dict(color="#172B4D"),
+                showgrid=False
+            ),
+            yaxis=dict(
+                title="Usage",
+                tickfont=dict(color="#475569"),
+                title_font=dict(color="#172B4D"),
+                gridcolor="#E5EAF1",
+                rangemode="tozero"
+            )
+        )
+
+        st.plotly_chart(
+            fig_usage,
+            use_container_width=True
+        )
+
+    else:
+        st.warning(
+            "Kolom penggunaan bulanan tidak ditemukan."
+        )
+
+
+# =====================================================
+# 12. MATERIAL DETAIL PAGE
+# =====================================================
 
 elif page == "Material Detail":
 
@@ -614,12 +845,12 @@ elif page == "Material Detail":
         material_options["Filter"].tolist()
     )
 
-    data = df[
+    selected_data = df[
         df["Filter"] == selected_code
     ].iloc[0]
 
-    description = data["Description"]
-    status = data["Status"]
+    description = escape(str(selected_data["Description"]))
+    status = selected_data["Status"]
 
     status_class = {
         "SAFE": "status-safe",
@@ -627,15 +858,16 @@ elif page == "Material Detail":
         "NO EXP DATA": "status-noexp"
     }
 
+    # MATERIAL IDENTITY
     st.markdown(f"""
-    <div class="panel">
-        <div style="color:#718096;font-size:12px;">
+    <div class="material-panel">
+        <div style="color:#64748B;font-size:12px;">
             MATERIAL CODE
         </div>
         <h2 style="color:#172B4D;margin:5px 0;">
-            {selected_code}
+            {escape(str(selected_code))}
         </h2>
-        <p style="color:#718096;margin-bottom:15px;">
+        <p style="color:#64748B;margin-bottom:15px;">
             {description}
         </p>
         <span class="{status_class[status]}">
@@ -644,142 +876,185 @@ elif page == "Material Detail":
     </div>
     """, unsafe_allow_html=True)
 
+    # ---------------------------------------------
     # INVENTORY INFORMATION
+    # ---------------------------------------------
+
     st.markdown(
         '<div class="section-title">Inventory Information</div>',
         unsafe_allow_html=True
     )
 
-    c1, c2, c3, c4 = st.columns(4)
-
-    inventory_metrics = [
+    metric_columns = [
         ("Available Stock", "Stock_AVA"),
         ("Safety Stock", "Safety Stock"),
         ("Maximum Stock", "Max Stock"),
         ("Average Usage / Day", "Average Usage/Hari")
     ]
 
+    metric_cols = st.columns(4)
+
     for col, (label, field) in zip(
-        [c1, c2, c3, c4],
-        inventory_metrics
+        metric_cols,
+        metric_columns
     ):
+
         with col:
-            value = numeric_value(data, field)
+
+            value = get_numeric(
+                selected_data,
+                field
+            )
 
             st.metric(
                 label,
                 format_number(value)
             )
 
+    # ---------------------------------------------
     # EXPIRY MONITORING
+    # ---------------------------------------------
+
     st.markdown(
         '<div class="section-title">Expiry Monitoring</div>',
         unsafe_allow_html=True
     )
 
-    e1, e2, e3 = st.columns(3)
+    expiry_columns = st.columns(3)
 
-    with e1:
-        st.markdown('<div class="panel">', unsafe_allow_html=True)
-        st.markdown("**DII Date**")
-        st.write(display_date(data.get("DII Date")))
-        st.markdown('</div>', unsafe_allow_html=True)
+    expiry_fields = [
+        ("DII Date", "DII Date"),
+        ("Estimated DII", "DII Est"),
+        ("Expiry Date", "EXP Date")
+    ]
 
-    with e2:
-        st.markdown('<div class="panel">', unsafe_allow_html=True)
-        st.markdown("**Estimated DII**")
-        st.write(display_date(data.get("DII Est")))
-        st.markdown('</div>', unsafe_allow_html=True)
+    for col, (label, field) in zip(
+        expiry_columns,
+        expiry_fields
+    ):
 
-    with e3:
-        st.markdown('<div class="panel">', unsafe_allow_html=True)
-        st.markdown("**Expiry Date**")
-        st.write(display_date(data.get("EXP Date")))
-        st.markdown('</div>', unsafe_allow_html=True)
+        with col:
 
-    # MONTHLY USAGE
+            value = selected_data.get(field)
+
+            st.markdown(f"""
+            <div class="material-panel">
+                <div style="color:#64748B;font-size:12px;">
+                    {escape(label)}
+                </div>
+                <h4 style="color:#172B4D;margin-top:10px;">
+                    {escape(format_date(value))}
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
+
+    # ---------------------------------------------
+    # MONTHLY USAGE DETAIL
+    # ---------------------------------------------
+
     st.markdown(
         '<div class="section-title">Monthly Material Usage</div>',
         unsafe_allow_html=True
     )
 
-    monthly_map = {
-        "Usage January": "January",
-        "Usage February": "February",
-        "Usage March": "March",
-        "Usage April": "April",
-        "Usage May": "May",
-        "Usage June": "June",
-        "Forecast Usage Juli": "July"
+    detail_month_columns = dict(MONTH_COLUMNS)
+
+    if july_column is not None:
+        detail_month_columns[july_column] = "July"
+
+    detail_available = {
+        column: month
+        for column, month in detail_month_columns.items()
+        if column in df.columns
     }
 
-    available_months = {
-        col: label
-        for col, label in monthly_map.items()
-        if col in df.columns
-    }
+    if detail_available:
 
-    if available_months:
-
-        usage_data = pd.DataFrame({
-            "Month": list(available_months.values()),
+        detail_usage = pd.DataFrame({
+            "Month": list(detail_available.values()),
             "Usage": [
-                numeric_value(data, col) or 0
-                for col in available_months
+                get_numeric(selected_data, column) or 0
+                for column in detail_available
             ]
         })
 
-        fig = px.bar(
-            usage_data,
+        fig_detail = px.bar(
+            detail_usage,
             x="Month",
             y="Usage",
             text="Usage"
         )
 
-        fig.update_traces(
+        fig_detail.update_traces(
             marker_color="#3976A8",
             texttemplate="%{text:,.0f}",
             textposition="outside",
+            textfont=dict(
+                color="#172B4D",
+                size=12
+            ),
             cliponaxis=False
         )
 
-        fig.update_layout(
+        fig_detail.update_layout(
+            title=dict(
+                text="Monthly Material Usage",
+                font=dict(
+                    color="#172B4D",
+                    size=18
+                )
+            ),
+            template="plotly_white",
             height=420,
-            paper_bgcolor="white",
-            plot_bgcolor="white",
-            margin=dict(t=30, b=20, l=20, r=20),
-            xaxis_title="Month",
-            yaxis_title="Usage",
-            showlegend=False
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font=dict(
+                family="Arial",
+                color="#172B4D",
+                size=13
+            ),
+            margin=dict(t=65, b=45, l=45, r=25),
+            showlegend=False,
+            xaxis=dict(
+                title="Month",
+                tickfont=dict(color="#475569"),
+                title_font=dict(color="#172B4D"),
+                showgrid=False
+            ),
+            yaxis=dict(
+                title="Usage",
+                tickfont=dict(color="#475569"),
+                title_font=dict(color="#172B4D"),
+                gridcolor="#E5EAF1",
+                rangemode="tozero"
+            )
         )
 
         st.plotly_chart(
-            fig,
+            fig_detail,
             use_container_width=True
         )
 
     else:
         st.warning(
-            "Monthly usage columns were not found in the Excel file."
+            "Kolom penggunaan bulanan tidak ditemukan."
         )
 
-# ==========================================
-# 9. FOOTER
-# ==========================================
+
+# =====================================================
+# 13. FOOTER
+# =====================================================
 
 st.markdown("---")
 
-st.markdown(
-    """
-    <div style="
-        text-align:center;
-        color:#A0AEC0;
-        font-size:12px;
-        padding:10px;
-    ">
-        INVENTORY MONITORING SYSTEM |
-        Raw Material Inventory Monitoring
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div style="
+    text-align:center;
+    color:#64748B;
+    font-size:12px;
+    padding:12px;
+">
+    INVENTORY MONITORING SYSTEM |
+    Raw Material Inventory Monitoring
+</div>
+""", unsafe_allow_html=True)
