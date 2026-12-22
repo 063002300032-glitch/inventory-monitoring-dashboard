@@ -464,13 +464,28 @@ if page == "Overview":
             ]
         )
 
-        fig.update_layout(
-            title="Material Status Distribution",
-            height=380,
-            paper_bgcolor="white",
-            plot_bgcolor="white",
-            margin=dict(t=55, b=20, l=20, r=20),
-            legend=dict(orientation="h", y=-0.08)
+        
+fig.update_layout(
+    title=dict(
+        text="Material Status Distribution",
+        font=dict(color="#172B4D", size=18)
+    ),
+    height=380,
+    paper_bgcolor="#FFFFFF",
+    plot_bgcolor="#FFFFFF",
+    font=dict(
+        family="Arial",
+        size=13,
+        color="#172B4D"
+    ),
+    margin=dict(t=65, b=35, l=20, r=20),
+    legend=dict(
+        orientation="h",
+        y=-0.08,
+        font=dict(color="#172B4D", size=12)
+    )
+)
+
         )
 
         st.plotly_chart(
@@ -502,15 +517,37 @@ if page == "Overview":
             cliponaxis=False
         )
 
-        fig.update_layout(
-            title="Number of Materials by Status",
-            height=380,
-            showlegend=False,
-            paper_bgcolor="white",
-            plot_bgcolor="white",
-            margin=dict(t=55, b=20, l=20, r=20),
-            yaxis_title="Number of Materials",
-            xaxis_title=""
+        
+fig.update_layout(
+    title=dict(
+        text="Number of Materials by Status",
+        font=dict(color="#172B4D", size=18)
+    ),
+    height=380,
+    showlegend=False,
+    paper_bgcolor="#FFFFFF",
+    plot_bgcolor="#FFFFFF",
+    font=dict(
+        family="Arial",
+        size=13,
+        color="#172B4D"
+    ),
+    margin=dict(t=65, b=40, l=35, r=20),
+    yaxis=dict(
+        title=dict(
+            text="Number of Materials",
+            font=dict(color="#172B4D")
+        ),
+        tickfont=dict(color="#475569"),
+        gridcolor="#E5EAF1",
+        zerolinecolor="#CBD5E1"
+    ),
+    xaxis=dict(
+        title="",
+        tickfont=dict(color="#172B4D")
+    )
+)
+
         )
 
         st.plotly_chart(
