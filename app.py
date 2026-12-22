@@ -16,124 +16,178 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
 # ==========================================
-# 2. CUSTOM CSS
+# 2. CUSTOM CSS - LIGHT CORPORATE THEME
 # ==========================================
 
 st.markdown("""
 <style>
-    .stApp {
-        background-color: #F4F7FB;
-    }
 
-    [data-testid="stSidebar"] {
-        background-color: #172B4D;
-    }
+/* MAIN BACKGROUND */
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background-color: #F4F7FB !important;
+    color: #172B4D !important;
+}
 
-    [data-testid="stSidebar"] * {
-        color: white;
-    }
+/* MAIN CONTENT TEXT */
+.stApp p,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4,
+.stApp label,
+.stApp span,
+.stApp .stMarkdown,
+.stApp [data-testid="stWidgetLabel"] {
+    color: #172B4D;
+}
 
-    .main-title {
-        color: #172B4D;
-        font-size: 30px;
-        font-weight: 800;
-        margin-bottom: 3px;
-    }
+/* SIDEBAR */
+[data-testid="stSidebar"] {
+    background-color: #172B4D !important;
+}
 
-    .subtitle {
-        color: #718096;
-        font-size: 14px;
-        margin-bottom: 25px;
-    }
+[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
 
-    .section-title {
-        color: #172B4D;
-        font-size: 20px;
-        font-weight: 700;
-        margin-top: 15px;
-        margin-bottom: 15px;
-    }
+/* SIDEBAR INPUT */
+[data-testid="stSidebar"] input {
+    color: #172B4D !important;
+    background-color: #FFFFFF !important;
+}
 
-    .kpi-card {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid #E7ECF3;
-        box-shadow: 0 2px 8px rgba(23,43,77,0.04);
-        min-height: 125px;
-    }
+/* MAIN TITLE */
+.main-title {
+    color: #172B4D !important;
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 3px;
+}
 
-    .kpi-label {
-        color: #718096;
-        font-size: 13px;
-        font-weight: 600;
-    }
+.subtitle {
+    color: #64748B !important;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
 
-    .kpi-value {
-        color: #172B4D;
-        font-size: 30px;
-        font-weight: 800;
-        margin-top: 8px;
-    }
+.section-title {
+    color: #172B4D !important;
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
 
-    .kpi-description {
-        color: #A0AEC0;
-        font-size: 11px;
-        margin-top: 5px;
-    }
+/* KPI CARDS */
+.kpi-card {
+    background-color: #FFFFFF !important;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #E7ECF3;
+    box-shadow: 0 2px 8px rgba(23,43,77,0.05);
+    min-height: 125px;
+}
 
-    .panel {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid #E7ECF3;
-        margin-bottom: 15px;
-    }
+.kpi-label {
+    color: #64748B !important;
+    font-size: 13px;
+    font-weight: 600;
+}
 
-    .status-safe {
-        background: #DCFCE7;
-        color: #15803D;
-        padding: 7px 14px;
-        border-radius: 20px;
-        font-weight: 700;
-        display: inline-block;
-    }
+.kpi-value {
+    color: #172B4D !important;
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 8px;
+}
 
-    .status-risk {
-        background: #FEE2E2;
-        color: #B91C1C;
-        padding: 7px 14px;
-        border-radius: 20px;
-        font-weight: 700;
-        display: inline-block;
-    }
+.kpi-description {
+    color: #94A3B8 !important;
+    font-size: 11px;
+    margin-top: 5px;
+}
 
-    .status-noexp {
-        background: #FEF3C7;
-        color: #B45309;
-        padding: 7px 14px;
-        border-radius: 20px;
-        font-weight: 700;
-        display: inline-block;
-    }
+/* PANEL */
+.panel {
+    background-color: #FFFFFF !important;
+    color: #172B4D !important;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #E7ECF3;
+    margin-bottom: 15px;
+}
 
-    div[data-testid="stMetric"] {
-        background: white;
-        border: 1px solid #E7ECF3;
-        padding: 15px;
-        border-radius: 12px;
-    }
+/* STATUS */
+.status-safe {
+    background: #DCFCE7 !important;
+    color: #15803D !important;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    display: inline-block;
+}
 
-    #MainMenu {
-        visibility: hidden;
-    }
+.status-risk {
+    background: #FEE2E2 !important;
+    color: #B91C1C !important;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    display: inline-block;
+}
 
-    footer {
-        visibility: hidden;
-    }
+.status-noexp {
+    background: #FEF3C7 !important;
+    color: #B45309 !important;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+/* METRIC */
+div[data-testid="stMetric"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E7ECF3;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: #172B4D !important;
+}
+
+/* INPUT AND SELECTBOX */
+.stSelectbox div[data-baseweb="select"] {
+    background-color: #FFFFFF !important;
+}
+
+.stSelectbox div[data-baseweb="select"] * {
+    color: #172B4D !important;
+}
+
+/* DATAFRAME */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF !important;
+}
+
+/* REMOVE STREAMLIT DEFAULT ELEMENTS */
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
 </style>
 """, unsafe_allow_html=True)
+
 
 # ==========================================
 # 3. SIDEBAR
