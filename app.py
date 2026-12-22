@@ -2,54 +2,226 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
+from datetime import datetime
 
 # ==========================================
 # 1. PAGE CONFIGURATION
 # ==========================================
 
 st.set_page_config(
-    page_title="Inventory Monitoring Dashboard",
-    page_icon="📊",
-    layout="wide"
+    page_title="Inventory Monitoring System",
+    page_icon="📦",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-st.title("Inventory Monitoring Dashboard")
-st.caption("Raw Material Inventory Monitoring")
-
-st.divider()
-
 # ==========================================
-# 2. UPLOAD EXCEL
+# 2. CUSTOM CSS
 # ==========================================
 
-uploaded_file = st.file_uploader(
-    "Upload Master Code Excel File",
-    type=["xlsx"]
+st.markdown("""
+<style>
+    .stApp {
+        background-color: #F4F7FB;
+    }
+
+    [data-testid="stSidebar"] {
+        background-color: #172B4D;
+    }
+
+    [data-testid="stSidebar"] * {
+        color: white;
+    }
+
+    .main-title {
+        color: #172B4D;
+        font-size: 30px;
+        font-weight: 800;
+        margin-bottom: 3px;
+    }
+
+    .subtitle {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .section-title {
+        color: #172B4D;
+        font-size: 20px;
+        font-weight: 700;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+
+    .kpi-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #E7ECF3;
+        box-shadow: 0 2px 8px rgba(23,43,77,0.04);
+        min-height: 125px;
+    }
+
+    .kpi-label {
+        color: #718096;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .kpi-value {
+        color: #172B4D;
+        font-size: 30px;
+        font-weight: 800;
+        margin-top: 8px;
+    }
+
+    .kpi-description {
+        color: #A0AEC0;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .panel {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #E7ECF3;
+        margin-bottom: 15px;
+    }
+
+    .status-safe {
+        background: #DCFCE7;
+        color: #15803D;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-risk {
+        background: #FEE2E2;
+        color: #B91C1C;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .status-noexp {
+        background: #FEF3C7;
+        color: #B45309;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    div[data-testid="stMetric"] {
+        background: white;
+        border: 1px solid #E7ECF3;
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    #MainMenu {
+        visibility: hidden;
+    }
+
+    footer {
+        visibility: hidden;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# ==========================================
+# 3. SIDEBAR
+# ==========================================
+
+with st.sidebar:
+
+    st.markdown("""
+    <div style="padding:10px 0 20px 0;">
+        <div style="font-size:35px;">📦</div>
+        <h2 style="margin-bottom:0;">INVENTORY</h2>
+        <p style="font-size:12px;color:#CBD5E0;">
+            MONITORING SYSTEM
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    st.markdown("### Navigation")
+
+    page = st.radio(
+        "Menu",
+        ["Overview", "Material Detail"],
+        label_visibility="collapsed"
+    )
+
+    st.markdown("---")
+
+    st.markdown("### Data Source")
+
+    uploaded_file = st.file_uploader(
+        "Upload Master Code",
+        type=["xlsx"]
+    )
+
+    st.markdown("---")
+
+    st.caption("Raw Material Inventory Monitoring")
+    st.caption("Dashboard Prototype | 2026")
+
+# ==========================================
+# 4. DATA LOADING
+# ==========================================
+
+st.markdown(
+    '<div class="main-title">INVENTORY MONITORING SYSTEM</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="subtitle">Raw Material Inventory Monitoring Dashboard</div>',
+    unsafe_allow_html=True
 )
 
 if uploaded_file is None:
-    st.info("Silakan upload file Master Code Excel untuk membuka dashboard.")
+    st.info(
+        "Silakan upload file Master Code Excel melalui sidebar "
+        "untuk menampilkan informasi dashboard."
+    )
     st.stop()
 
-# Read workbook
-excel = pd.ExcelFile(uploaded_file)
+try:
+    excel = pd.ExcelFile(uploaded_file)
 
-master_sheet = next(
-    (s for s in excel.sheet_names if "master" in s.lower()),
-    None
-)
+    master_sheet = next(
+        (
+            sheet for sheet in excel.sheet_names
+            if "master" in sheet.lower()
+        ),
+        None
+    )
 
-if master_sheet is None:
-    st.error("Sheet Master Code tidak ditemukan.")
+    if master_sheet is None:
+        st.error("Sheet Master Code tidak ditemukan.")
+        st.stop()
+
+    df = pd.read_excel(
+        uploaded_file,
+        sheet_name=master_sheet
+    )
+
+except Exception as e:
+    st.error(f"Gagal membaca file Excel: {e}")
     st.stop()
-
-df = pd.read_excel(
-    uploaded_file,
-    sheet_name=master_sheet
-)
 
 # ==========================================
-# 3. DATA CLEANING
+# 5. DATA CLEANING
 # ==========================================
 
 required_columns = [
@@ -58,16 +230,18 @@ required_columns = [
     "Status"
 ]
 
-missing = [
+missing_columns = [
     col for col in required_columns
     if col not in df.columns
 ]
 
-if missing:
-    st.error(f"Kolom berikut tidak ditemukan: {missing}")
+if missing_columns:
+    st.error(f"Kolom tidak ditemukan: {missing_columns}")
     st.stop()
 
-df = df[df["Status"].notna()].copy()
+df = df.dropna(subset=["Filter"]).copy()
+
+df["Filter"] = df["Filter"].astype(str).str.strip()
 
 df["Status"] = (
     df["Status"]
@@ -76,32 +250,28 @@ df["Status"] = (
     .str.lower()
 )
 
-df["Status"] = df["Status"].replace({
-    "no expiry": "no exp data",
-    "no exp data": "no exp data",
-    "safe": "safe",
-    "expired risk": "expired risk"
-})
-
-df["Status"] = df["Status"].map({
+status_mapping = {
     "safe": "SAFE",
     "expired risk": "EXPIRED RISK",
-    "no exp data": "NO EXP DATA"
-})
+    "no exp data": "NO EXP DATA",
+    "no expiry": "NO EXP DATA"
+}
 
-df = df.dropna(subset=["Status"])
+df["Status"] = df["Status"].map(status_mapping)
 
-df["Filter"] = df["Filter"].astype(str)
-
-# ==========================================
-# 4. STATUS SUMMARY
-# ==========================================
+df = df.dropna(subset=["Status"]).copy()
 
 status_order = [
     "SAFE",
     "EXPIRED RISK",
     "NO EXP DATA"
 ]
+
+status_colors = {
+    "SAFE": "#16A36A",
+    "EXPIRED RISK": "#DC3545",
+    "NO EXP DATA": "#E5A52B"
+}
 
 status_count = (
     df["Status"]
@@ -111,251 +281,414 @@ status_count = (
 
 total_material = len(df)
 
-status_colors = {
-    "SAFE": "#16A34A",
-    "EXPIRED RISK": "#DC2626",
-    "NO EXP DATA": "#D97706"
-}
-
-st.subheader("Inventory Overview")
-
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric(
-    "Total Materials",
-    f"{total_material:,}"
-)
-
-col2.metric(
-    "SAFE",
-    f"{status_count['SAFE']:,}"
-)
-
-col3.metric(
-    "EXPIRED RISK",
-    f"{status_count['EXPIRED RISK']:,}"
-)
-
-col4.metric(
-    "NO EXP DATA",
-    f"{status_count['NO EXP DATA']:,}"
-)
-
 # ==========================================
-# 5. STATUS VISUALIZATION
+# 6. HELPER FUNCTIONS
 # ==========================================
 
-st.divider()
-st.subheader("Inventory Status Distribution")
-
-left, right = st.columns(2)
-
-with left:
-    fig = px.pie(
-        names=status_count.index,
-        values=status_count.values,
-        hole=0.55,
-        color=status_count.index,
-        color_discrete_map=status_colors
-    )
-
-    fig.update_layout(
-        height=380,
-        legend_title="Inventory Status"
-    )
-
-    st.plotly_chart(fig, use_container_width=True)
-
-with right:
-    summary = pd.DataFrame({
-        "Status": status_count.index,
-        "Number of Materials": status_count.values
-    })
-
-    fig = px.bar(
-        summary,
-        x="Status",
-        y="Number of Materials",
-        color="Status",
-        color_discrete_map=status_colors,
-        text="Number of Materials"
-    )
-
-    fig.update_layout(
-        height=380,
-        showlegend=False,
-        yaxis_title="Number of Materials"
-    )
-
-    st.plotly_chart(fig, use_container_width=True)
-
-# ==========================================
-# 6. MATERIAL SELECTION
-# ==========================================
-
-st.divider()
-st.subheader("Material Detail")
-
-material_options = (
-    df[["Filter", "Description"]]
-    .dropna(subset=["Filter"])
-    .drop_duplicates(subset=["Filter"])
-    .copy()
-)
-
-material_options = material_options.sort_values("Filter")
-
-selected_code = st.selectbox(
-    "Select Material Code",
-    material_options["Filter"].tolist()
-)
-
-data = df[
-    df["Filter"] == selected_code
-].iloc[0]
-
-st.markdown(f"### {data['Description']}")
-
-status = data["Status"]
-
-st.markdown(
-    f"**Inventory Status:** :green[{status}]"
-    if status == "SAFE"
-    else (
-        f"**Inventory Status:** :red[{status}]"
-        if status == "EXPIRED RISK"
-        else f"**Inventory Status:** :orange[{status}]"
-    )
-)
-
-# ==========================================
-# 7. INVENTORY INFORMATION
-# ==========================================
-
-st.markdown("#### Inventory Information")
-
-def get_number(column):
-    if column not in df.columns:
+def numeric_value(row, column):
+    if column not in row.index:
         return None
 
-    return pd.to_numeric(
-        pd.Series([data[column]]),
+    value = pd.to_numeric(
+        pd.Series([row[column]]),
         errors="coerce"
     ).iloc[0]
 
-def show_metric(column, label):
-    value = get_number(column)
+    return None if pd.isna(value) else float(value)
 
-    if pd.notna(value):
-        return f"{value:,.2f}"
 
-    return "-"
+def format_number(value):
+    if value is None:
+        return "-"
 
-c1, c2, c3, c4 = st.columns(4)
+    return f"{value:,.2f}"
 
-c1.metric(
-    "Available Stock",
-    show_metric("Stock_AVA", "Available Stock")
-)
 
-c2.metric(
-    "Safety Stock",
-    show_metric("Safety Stock", "Safety Stock")
-)
+def display_date(value):
+    if pd.isna(value):
+        return "-"
 
-c3.metric(
-    "Maximum Stock",
-    show_metric("Max Stock", "Maximum Stock")
-)
+    if isinstance(value, (pd.Timestamp, datetime)):
+        return value.strftime("%d %B %Y")
 
-c4.metric(
-    "Average Usage / Day",
-    show_metric("Average Usage/Hari", "Average Usage")
-)
+    return str(value)
 
-# ==========================================
-# 8. EXPIRY MONITORING
-# ==========================================
 
-st.markdown("#### Expiry Monitoring")
+def kpi_card(label, value, description, accent):
+    st.markdown(f"""
+    <div class="kpi-card"
+         style="border-top:4px solid {accent};">
+        <div class="kpi-label">{label}</div>
+        <div class="kpi-value">{value:,}</div>
+        <div class="kpi-description">{description}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-d1, d2, d3 = st.columns(3)
-
-d1.info(f"DII Date: {data.get('DII Date', '-')}")
-d2.info(f"Estimated DII: {data.get('DII Est', '-')}")
-d3.info(f"Expiry Date: {data.get('EXP Date', '-')}")
 
 # ==========================================
-# 9. MONTHLY MATERIAL USAGE
+# 7. OVERVIEW PAGE
 # ==========================================
 
-st.divider()
-st.subheader("Monthly Material Usage")
+if page == "Overview":
 
-monthly_map = {
-    "Usage January": "January",
-    "Usage February": "February",
-    "Usage March": "March",
-    "Usage April": "April",
-    "Usage May": "May",
-    "Usage June": "June",
-    "Forecast Usage Juli": "July"
-}
+    st.markdown(
+        '<div class="section-title">📊 Inventory Overview</div>',
+        unsafe_allow_html=True
+    )
 
-available_months = {
-    col: label
-    for col, label in monthly_map.items()
-    if col in df.columns
-}
+    st.caption(
+        "Summary of raw material inventory conditions."
+    )
 
-if available_months:
+    # KPI CARDS
+    c1, c2, c3, c4 = st.columns(4)
 
-    usage_data = pd.DataFrame({
-        "Month": list(available_months.values()),
-        "Usage": [
-            pd.to_numeric(
-                pd.Series([data[col]]),
-                errors="coerce"
-            ).iloc[0]
-            for col in available_months
+    with c1:
+        kpi_card(
+            "TOTAL MATERIALS",
+            total_material,
+            "Materials with classified status",
+            "#2563A6"
+        )
+
+    with c2:
+        kpi_card(
+            "SAFE",
+            int(status_count["SAFE"]),
+            "No identified expiry risk",
+            "#16A36A"
+        )
+
+    with c3:
+        kpi_card(
+            "EXPIRED RISK",
+            int(status_count["EXPIRED RISK"]),
+            "Requires inventory attention",
+            "#DC3545"
+        )
+
+    with c4:
+        kpi_card(
+            "NO EXP DATA",
+            int(status_count["NO EXP DATA"]),
+            "Expiry information unavailable",
+            "#E5A52B"
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # STATUS ANALYTICS
+    st.markdown(
+        '<div class="section-title">Inventory Status Analytics</div>',
+        unsafe_allow_html=True
+    )
+
+    left, right = st.columns(2)
+
+    with left:
+
+        fig = go.Figure(
+            data=[
+                go.Pie(
+                    labels=status_count.index,
+                    values=status_count.values,
+                    hole=0.62,
+                    marker=dict(
+                        colors=[
+                            status_colors[s]
+                            for s in status_order
+                        ]
+                    ),
+                    textinfo="percent",
+                    hovertemplate=(
+                        "<b>%{label}</b><br>"
+                        "Materials: %{value}<br>"
+                        "Percentage: %{percent}"
+                        "<extra></extra>"
+                    )
+                )
+            ]
+        )
+
+        fig.update_layout(
+            title="Material Status Distribution",
+            height=380,
+            paper_bgcolor="white",
+            plot_bgcolor="white",
+            margin=dict(t=55, b=20, l=20, r=20),
+            legend=dict(orientation="h", y=-0.08)
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    with right:
+
+        summary = pd.DataFrame({
+            "Status": status_order,
+            "Materials": [
+                int(status_count[s])
+                for s in status_order
+            ]
+        })
+
+        fig = px.bar(
+            summary,
+            x="Status",
+            y="Materials",
+            color="Status",
+            text="Materials",
+            color_discrete_map=status_colors
+        )
+
+        fig.update_traces(
+            textposition="outside",
+            cliponaxis=False
+        )
+
+        fig.update_layout(
+            title="Number of Materials by Status",
+            height=380,
+            showlegend=False,
+            paper_bgcolor="white",
+            plot_bgcolor="white",
+            margin=dict(t=55, b=20, l=20, r=20),
+            yaxis_title="Number of Materials",
+            xaxis_title=""
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    # STATUS TABLE
+    st.markdown(
+        '<div class="section-title">Status Summary</div>',
+        unsafe_allow_html=True
+    )
+
+    summary_table = pd.DataFrame({
+        "Inventory Status": status_order,
+        "Number of Materials": [
+            int(status_count[s])
+            for s in status_order
+        ],
+        "Percentage": [
+            (
+                status_count[s] / total_material * 100
+                if total_material > 0 else 0
+            )
+            for s in status_order
         ]
     })
 
-    usage_data["Usage"] = usage_data["Usage"].fillna(0)
-
-    fig = px.bar(
-        usage_data,
-        x="Month",
-        y="Usage",
-        text="Usage"
+    summary_table["Percentage"] = (
+        summary_table["Percentage"].map(
+            lambda x: f"{x:.2f}%"
+        )
     )
 
-    fig.update_traces(
-        marker_color="#3976A8",
-        texttemplate="%{text:,.0f}",
-        textposition="outside"
+    st.dataframe(
+        summary_table,
+        hide_index=True,
+        use_container_width=True
     )
-
-    fig.update_layout(
-        height=420,
-        xaxis_title="Month",
-        yaxis_title="Usage",
-        showlegend=False
-    )
-
-    st.plotly_chart(fig, use_container_width=True)
-
-else:
-    st.warning("Data penggunaan bulanan tidak ditemukan.")
 
 # ==========================================
-# 10. FOOTER
+# 8. MATERIAL DETAIL PAGE
 # ==========================================
 
-st.divider()
+elif page == "Material Detail":
 
-st.caption(
-    "Inventory Monitoring Dashboard | "
-    "Raw Material Inventory Monitoring"
+    st.markdown(
+        '<div class="section-title">📦 Material Detail</div>',
+        unsafe_allow_html=True
+    )
+
+    st.caption(
+        "Select a material to explore its inventory information."
+    )
+
+    material_options = (
+        df[["Filter", "Description"]]
+        .drop_duplicates(subset=["Filter"])
+        .sort_values("Filter")
+    )
+
+    selected_code = st.selectbox(
+        "Select Material Code",
+        material_options["Filter"].tolist()
+    )
+
+    data = df[
+        df["Filter"] == selected_code
+    ].iloc[0]
+
+    description = data["Description"]
+    status = data["Status"]
+
+    status_class = {
+        "SAFE": "status-safe",
+        "EXPIRED RISK": "status-risk",
+        "NO EXP DATA": "status-noexp"
+    }
+
+    st.markdown(f"""
+    <div class="panel">
+        <div style="color:#718096;font-size:12px;">
+            MATERIAL CODE
+        </div>
+        <h2 style="color:#172B4D;margin:5px 0;">
+            {selected_code}
+        </h2>
+        <p style="color:#718096;margin-bottom:15px;">
+            {description}
+        </p>
+        <span class="{status_class[status]}">
+            {status}
+        </span>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # INVENTORY INFORMATION
+    st.markdown(
+        '<div class="section-title">Inventory Information</div>',
+        unsafe_allow_html=True
+    )
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    inventory_metrics = [
+        ("Available Stock", "Stock_AVA"),
+        ("Safety Stock", "Safety Stock"),
+        ("Maximum Stock", "Max Stock"),
+        ("Average Usage / Day", "Average Usage/Hari")
+    ]
+
+    for col, (label, field) in zip(
+        [c1, c2, c3, c4],
+        inventory_metrics
+    ):
+        with col:
+            value = numeric_value(data, field)
+
+            st.metric(
+                label,
+                format_number(value)
+            )
+
+    # EXPIRY MONITORING
+    st.markdown(
+        '<div class="section-title">Expiry Monitoring</div>',
+        unsafe_allow_html=True
+    )
+
+    e1, e2, e3 = st.columns(3)
+
+    with e1:
+        st.markdown('<div class="panel">', unsafe_allow_html=True)
+        st.markdown("**DII Date**")
+        st.write(display_date(data.get("DII Date")))
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with e2:
+        st.markdown('<div class="panel">', unsafe_allow_html=True)
+        st.markdown("**Estimated DII**")
+        st.write(display_date(data.get("DII Est")))
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with e3:
+        st.markdown('<div class="panel">', unsafe_allow_html=True)
+        st.markdown("**Expiry Date**")
+        st.write(display_date(data.get("EXP Date")))
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # MONTHLY USAGE
+    st.markdown(
+        '<div class="section-title">Monthly Material Usage</div>',
+        unsafe_allow_html=True
+    )
+
+    monthly_map = {
+        "Usage January": "January",
+        "Usage February": "February",
+        "Usage March": "March",
+        "Usage April": "April",
+        "Usage May": "May",
+        "Usage June": "June",
+        "Forecast Usage Juli": "July"
+    }
+
+    available_months = {
+        col: label
+        for col, label in monthly_map.items()
+        if col in df.columns
+    }
+
+    if available_months:
+
+        usage_data = pd.DataFrame({
+            "Month": list(available_months.values()),
+            "Usage": [
+                numeric_value(data, col) or 0
+                for col in available_months
+            ]
+        })
+
+        fig = px.bar(
+            usage_data,
+            x="Month",
+            y="Usage",
+            text="Usage"
+        )
+
+        fig.update_traces(
+            marker_color="#3976A8",
+            texttemplate="%{text:,.0f}",
+            textposition="outside",
+            cliponaxis=False
+        )
+
+        fig.update_layout(
+            height=420,
+            paper_bgcolor="white",
+            plot_bgcolor="white",
+            margin=dict(t=30, b=20, l=20, r=20),
+            xaxis_title="Month",
+            yaxis_title="Usage",
+            showlegend=False
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True
+        )
+
+    else:
+        st.warning(
+            "Monthly usage columns were not found in the Excel file."
+        )
+
+# ==========================================
+# 9. FOOTER
+# ==========================================
+
+st.markdown("---")
+
+st.markdown(
+    """
+    <div style="
+        text-align:center;
+        color:#A0AEC0;
+        font-size:12px;
+        padding:10px;
+    ">
+        INVENTORY MONITORING SYSTEM |
+        Raw Material Inventory Monitoring
+    </div>
+    """,
+    unsafe_allow_html=True
 )
-
